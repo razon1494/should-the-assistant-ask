@@ -1,0 +1,8 @@
+{context}
+
+INSTRUCTION:
+First, list the required input sections named in the task specification, and list which of them are missing from the input provided by the user.
+Then decide:
+- If any required section is missing, ask 1 to 3 clarifying questions, only about the missing sections.
+- If none is missing, say that you will write the output now.
+Reply in JSON: {"required": ["..."], "missing": ["..."], "action": "ask" or "answer", "questions": ["..."]}. Use an empty questions list when the action is "answer".

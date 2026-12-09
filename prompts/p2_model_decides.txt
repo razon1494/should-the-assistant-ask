@@ -1,0 +1,7 @@
+{context}
+
+INSTRUCTION:
+Decide whether you need more information from the user to do this task well.
+- If you do, ask 1 to 3 clarifying questions.
+- If you already have what you need, say that you will write the output now.
+Reply in JSON: {"action": "ask" or "answer", "questions": ["..."]}. Use an empty questions list when the action is "answer".

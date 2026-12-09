@@ -1,0 +1,5 @@
+{context}
+
+INSTRUCTION:
+Before writing the output, ask the user 1 to 3 clarifying questions.
+Reply in JSON: {"questions": ["..."]}

@@ -1,0 +1,6 @@
+data/raw/
+data/processed/
+results/raw/
+__pycache__/
+.pytest_cache/
+*.stackdump

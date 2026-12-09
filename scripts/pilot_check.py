@@ -13,7 +13,7 @@ FAIL_LIMIT = 0.10   # stop rule 2: more than 10% failed calls after one register
 
 def main() -> None:
     for path in sorted((ROOT / "results" / "raw" / "pilot").glob("*.jsonl")):
-        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").split(chr(10)) if line]
         ok = [r for r in rows if r["status"] == "ok"]
         failed = len(rows) - len(ok)
         seconds = sorted(r["seconds"] for r in ok)

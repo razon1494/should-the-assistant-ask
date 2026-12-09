@@ -65,13 +65,13 @@ def main() -> None:
     args = parser.parse_args()
 
     items = [json.loads(line) for line in (ROOT / "data" / "processed" / f"{args.split}.jsonl")
-             .read_text(encoding="utf-8").splitlines() if line][: args.limit]
+             .read_text(encoding="utf-8").split(chr(10)) if line][: args.limit]
     out_dir = ROOT / "results" / "raw" / args.split
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{args.model.replace(':', '_')}.jsonl"
     done = set()
     if out_path.exists():
-        done = {(r["item_id"], r["policy"]) for r in map(json.loads, out_path.read_text(encoding="utf-8").splitlines())}
+        done = {(r["item_id"], r["policy"]) for r in map(json.loads, filter(None, out_path.read_text(encoding="utf-8").split(chr(10))))}
     todo = [(item, policy) for item in items for policy in policies.POLICY_FILES if (item["item_id"], policy) not in done]
     print(f"{args.model} {args.split}: {len(done)} done, {len(todo)} to run", flush=True)
     with open(out_path, "a", encoding="utf-8") as sink:

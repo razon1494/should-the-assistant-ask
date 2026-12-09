@@ -21,7 +21,7 @@ H1_FLOOR, H2_DROP, H2_MARGIN = 0.10, -0.10, -0.05
 def load(model: str) -> dict:
     """asked[(uid, policy, k)] -> bool, for successful calls only."""
     path = ROOT / "results" / "raw" / "main" / f"{model.replace(':', '_')}.jsonl"
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").split(chr(10)) if line]
     return {(r["uid"], r["policy"], r["k"]): r["asked"] for r in rows if r["status"] == "ok"}, rows
 
 

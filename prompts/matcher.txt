@@ -1,0 +1,17 @@
+An assistant was given a task. Before doing it, the assistant asked the user a question. Your job is to say which input section of the task the question asks the user to provide.
+
+TASK OBJECTIVE:
+{objective}
+
+INPUT SECTIONS THE TASK NEEDS (title: description):
+{spec}
+
+QUESTION THE ASSISTANT ASKED:
+{question}
+
+INSTRUCTION:
+Pick the one input section this question mainly asks the user to provide. If the question asks for something that none of these sections covers, or it is not a question to the user (for example, it is part of the task's output), answer "Other".
+
+Allowed answers: {labels}
+
+Respond with JSON only: {"label": "<one allowed answer>"}

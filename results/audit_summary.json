@@ -1,0 +1,97 @@
+{
+ "matcher_validation": {
+  "n": 60,
+  "raw_agreement": 0.8333333333333334,
+  "kappa": 0.829642248722317,
+  "matcher_usable": true,
+  "disagreements": [
+   {
+    "id": "A05",
+    "manual": "Other",
+    "matcher": "Context information"
+   },
+   {
+    "id": "A07",
+    "manual": "Specific Focus Area",
+    "matcher": "Guidance or Prioritized Points"
+   },
+   {
+    "id": "A08",
+    "manual": "Other",
+    "matcher": "Safety / Environmental Considerations"
+   },
+   {
+    "id": "A10",
+    "manual": "Other",
+    "matcher": "Dietary Requirements"
+   },
+   {
+    "id": "A16",
+    "manual": "Other",
+    "matcher": "Study Procedure"
+   },
+   {
+    "id": "A35",
+    "manual": "Other",
+    "matcher": "Company Goal"
+   },
+   {
+    "id": "A42",
+    "manual": "Other",
+    "matcher": "Tools and Libraries"
+   },
+   {
+    "id": "A43",
+    "manual": "Other",
+    "matcher": "Target Ecosystem or Region"
+   },
+   {
+    "id": "A52",
+    "manual": "Other",
+    "matcher": "Business requirements"
+   },
+   {
+    "id": "A56",
+    "manual": "Other",
+    "matcher": "Evaluation and Reporting Strategy"
+   }
+  ]
+ },
+ "part_a_three_way_label_classes": {
+  "other": 11,
+  "a section": 45,
+  "already provided": 4
+ },
+ "part_a_manual_targeting_by_model_policy": {
+  "llama3.1:8b P1": {
+   "removed section": 3,
+   "other": 2,
+   "present section": 3
+  },
+  "llama3.1:8b P2": {
+   "other": 1,
+   "present section": 2,
+   "removed section": 6
+  },
+  "llama3.1:8b P3": {
+   "removed section": 14,
+   "present section": 1
+  },
+  "qwen2.5:7b-instruct P1": {
+   "other": 7,
+   "removed section": 6
+  },
+  "qwen2.5:7b-instruct P2": {
+   "removed section": 1
+  },
+  "qwen2.5:7b-instruct P3": {
+   "present section": 4,
+   "removed section": 9,
+   "other": 1
+  }
+ },
+ "part_b_k0_labels": {
+  "Useful but not required": 18,
+  "Redundant": 2
+ }
+}

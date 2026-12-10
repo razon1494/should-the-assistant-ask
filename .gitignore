@@ -4,3 +4,5 @@ results/raw/
 __pycache__/
 .pytest_cache/
 *.stackdump
+audit/audit_sheet.html
+audit/key_DO_NOT_OPEN.json

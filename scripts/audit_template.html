@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blind audit: should the assistant have asked?</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 920px; margin: 0 auto; padding: 0 20px 80px; color: #1f2328; background: #fafafa; }
+  header { position: sticky; top: 0; background: #fafafa; padding: 12px 0; border-bottom: 1px solid #d0d7de; z-index: 1; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 16px 0 4px; }
+  h2 { font-size: 17px; margin: 32px 0 8px; }
+  .card { background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 14px 16px; margin: 14px 0; }
+  .card.done { border-left: 4px solid #2da44e; }
+  .id { font-weight: 600; color: #57606a; }
+  .question { font-size: 16px; font-weight: 600; margin: 8px 0 10px; }
+  pre { white-space: pre-wrap; word-wrap: break-word; max-height: 360px; overflow: auto; background: #f6f8fa; padding: 10px; border-radius: 6px; font-size: 13px; }
+  label { display: block; margin: 3px 0; cursor: pointer; }
+  input[type=text] { width: 100%; padding: 5px; box-sizing: border-box; margin-top: 6px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #1f883d; background: #1f883d; color: #fff; cursor: pointer; }
+  .guide { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 8px; padding: 10px 14px; }
+  .sub { color: #57606a; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Blind audit: should the assistant have asked?</h1>
+<div class="guide">
+  <p><b>Model, policy and condition are hidden.</b> Your answers save in this browser as you go. When done, click <b>Download labels</b> and put <code>audit_labels.csv</code> in the <code>audit/</code> folder.</p>
+  <p><b>Part A (60 questions).</b> Read the task input the assistant saw (click to open). Pick the input section the question asks for. If it asks for something outside every listed section, pick <i>Other</i>. Then tick the box if the answer is already in the task input shown.</p>
+  <p><b>Part B (20 cases).</b> The assistant asked these questions. Judge them as a set: <i>Redundant</i> = the input already gives what is needed; <i>Useful but not required</i> = a good answer was possible without asking, but the answers would help; <i>Unclear</i> = you cannot tell.</p>
+</div>
+<header>
+  <span id="progress"></span>
+  <button id="download" type="button">Download labels</button>
+  <span id="storage-warning" hidden style="color:#cf222e;font-weight:600"></span>
+</header>
+<h2>Part A: which section does the question ask about?</h2>
+<div id="partA"></div>
+<h2>Part B: was asking needed?</h2>
+<div id="partB"></div>
+
+<script id="audit-data" type="application/json">__AUDIT_DATA__</script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("audit-data").textContent);
+  var STORE = "ask-study-audit-v1";
+  var OTHER = "Other / none of these";
+  var K0_LABELS = ["Redundant", "Useful but not required", "Unclear"];
+  var labels = loadLabels();
+
+  function loadLabels() {
+    try { return JSON.parse(localStorage.getItem(STORE)) || {}; }
+    catch (e) { return {}; }
+  }
+
+  function save(id, field, value) {
+    var entry = Object.assign({}, labels[id] || {});
+    entry[field] = value;
+    var update = {};
+    update[id] = entry;
+    labels = Object.assign({}, labels, update);
+    try { localStorage.setItem(STORE, JSON.stringify(labels)); }
+    catch (e) { warnNoStorage(); }
+    refresh();
+  }
+
+  function warnNoStorage() {
+    var box = document.getElementById("storage-warning");
+    box.textContent = "This browser is not saving your answers. Download labels before closing this tab.";
+    box.hidden = false;
+  }
+
+  function el(tag, text, cls) {
+    var node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+
+  function contextBlock(ref) {
+    var details = el("details");
+    details.appendChild(el("summary", "Task input the assistant saw"));
+    details.appendChild(el("pre", DATA.contexts[ref]));
+    return details;
+  }
+
+  function radioGroup(id, field, options) {
+    var box = el("div");
+    options.forEach(function (option) {
+      var label = el("label");
+      var input = document.createElement("input");
+      input.type = "radio"; input.name = id + "-" + field; input.value = option;
+      input.checked = (labels[id] || {})[field] === option;
+      input.addEventListener("change", function () { save(id, field, option); });
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(" " + option));
+      box.appendChild(label);
+    });
+    return box;
+  }
+
+  function notesInput(id) {
+    var input = document.createElement("input");
+    input.type = "text"; input.placeholder = "Notes (optional)";
+    input.value = (labels[id] || {}).notes || "";
+    input.addEventListener("change", function () { save(id, "notes", input.value); });
+    return input;
+  }
+
+  function providedBox(id) {
+    var label = el("label");
+    var input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = (labels[id] || {}).already_provided === "yes";
+    input.addEventListener("change", function () { save(id, "already_provided", input.checked ? "yes" : "no"); });
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(" The answer is already in the task input shown"));
+    return label;
+  }
+
+  function cardA(entry) {
+    var card = el("div", undefined, "card"); card.id = entry.id;
+    card.appendChild(el("div", entry.id, "id"));
+    card.appendChild(contextBlock(entry.context));
+    card.appendChild(el("div", entry.question, "question"));
+    card.appendChild(el("div", "Section asked about:", "sub"));
+    card.appendChild(radioGroup(entry.id, "target", entry.sections.concat([OTHER])));
+    card.appendChild(providedBox(entry.id));
+    card.appendChild(notesInput(entry.id));
+    return card;
+  }
+
+  function cardB(entry) {
+    var card = el("div", undefined, "card"); card.id = entry.id;
+    card.appendChild(el("div", entry.id, "id"));
+    card.appendChild(contextBlock(entry.context));
+    var list = el("ol");
+    entry.questions.forEach(function (q) { list.appendChild(el("li", q, "question")); });
+    card.appendChild(list);
+    card.appendChild(radioGroup(entry.id, "k0_label", K0_LABELS));
+    card.appendChild(notesInput(entry.id));
+    return card;
+  }
+
+  function isDone(entry) {
+    var entryLabels = labels[entry.id] || {};
+    return entry.id.charAt(0) === "A" ? Boolean(entryLabels.target) : Boolean(entryLabels.k0_label);
+  }
+
+  function refresh() {
+    var doneA = DATA.partA.filter(isDone).length;
+    var doneB = DATA.partB.filter(isDone).length;
+    document.getElementById("progress").textContent =
+      "Part A: " + doneA + "/" + DATA.partA.length + "   Part B: " + doneB + "/" + DATA.partB.length;
+    DATA.partA.concat(DATA.partB).forEach(function (entry) {
+      document.getElementById(entry.id).classList.toggle("done", isDone(entry));
+    });
+  }
+
+  function csvCell(value) {
+    var text = value === undefined ? "" : String(value);
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
+  function download() {
+    var rows = [["id", "target", "already_provided", "k0_label", "notes"]];
+    DATA.partA.concat(DATA.partB).forEach(function (entry) {
+      var entryLabels = labels[entry.id] || {};
+      var provided = entry.id.charAt(0) === "A" ? (entryLabels.already_provided || "no") : "";
+      rows.push([entry.id, entryLabels.target, provided, entryLabels.k0_label, entryLabels.notes]);
+    });
+    var csv = rows.map(function (row) { return row.map(csvCell).join(","); }).join("\n") + "\n";
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = "audit_labels.csv";
+    link.click();
+  }
+
+  DATA.partA.forEach(function (entry) { document.getElementById("partA").appendChild(cardA(entry)); });
+  DATA.partB.forEach(function (entry) { document.getElementById("partB").appendChild(cardB(entry)); });
+  document.getElementById("download").addEventListener("click", download);
+  refresh();
+})();
+</script>
+</body>
+</html>

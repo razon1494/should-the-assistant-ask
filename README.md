@@ -100,6 +100,6 @@ Raw model outputs and the processed DOLOMITES items are not committed. The scrip
 
 ## Credits
 
-- **Data:** DOLOMITES by Malaviya et al. (TACL 2025), used under CC-BY 4.0.
+- **Study lead:** Arif Rahman: study design, pre-registration, analysis, and the blind manual audit.
 - **Code:** written with the help of an AI coding assistant.
-- **Arif Rahman:** reviewed and approved the study design and the pre-registration, and produced the manual audit labels.
+- **Data:** DOLOMITES by Malaviya et al. (TACL 2025), used under CC-BY 4.0.
